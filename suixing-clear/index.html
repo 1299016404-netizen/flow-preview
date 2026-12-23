@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>随行清晰 · 私密预览</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:#f5f6fa;color:#19223b;font:16px/1.6 system-ui,sans-serif}main{max-width:23em}h1{font-size:24px;margin:0 0 .5em}a{color:#354cad}p{margin:.6em 0}</style>
+</head><body><main><h1>随行清晰</h1><p id="status" role="status">正在连接密码预览页…</p><a id="preview" href="https://suixing-clear-private-preview.vercel.app/">打开密码预览页</a></main>
+<script>
+const preview = document.getElementById('preview');
+const statusLine = document.getElementById('status');
+const controller = new AbortController();
+const timer = setTimeout(() => controller.abort(), 5500);
+fetch(preview.href, { method: 'HEAD', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal })
+  .then(() => location.replace(preview.href))
+  .catch(() => { statusLine.textContent = '当前网络暂时连不上密码预览页。请尝试手机移动网络，或联系公司网络管理员。'; })
+  .finally(() => clearTimeout(timer));
+if ('caches' in window) caches.delete('suixing-song-v802').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(registrations => {
+  const scope = new URL('./', location.href).href;
+  return Promise.all(registrations.filter(registration => registration.scope === scope).map(registration => registration.unregister()));
+}).catch(() => {});
+</script></body></html>
